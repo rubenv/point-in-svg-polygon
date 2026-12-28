@@ -84,6 +84,21 @@ describe("Segments", function () {
         assert.equal(pointInSvgPolygon.isInside([29, 28.8], result), false);
     });
 
+    it("Reflects the last quadratic control for repeated T and t coordinates", function () {
+        var segments = pointInSvgPolygon.segments;
+        var expected = segments("M0 0 Q5 10 10 0 Q15 -10 20 0 Q25 10 30 0");
+        assert.deepEqual(segments("M0 0 Q5 10 10 0 T20 0 30 0"), expected);
+        assert.deepEqual(segments("M0 0 q5 10 10 0 t10 0 10 0"), expected);
+    });
+
+    it("Does not share controls between quadratic and cubic curves", function () {
+        var segments = pointInSvgPolygon.segments;
+        var start = "M0 0 Q5 10 10 0 S15 5 20 0 ";
+        assert.deepEqual(segments(start)[1].coords[1], [10, 0]);
+        assert.deepEqual(segments(start + "T30 0"), segments(start + "Q20 0 30 0"));
+        assert.deepEqual(segments("M1 2 t3 4"), segments("M1 2 Q1 2 4 6"));
+    });
+
     it("Handles Q-operator", function () {
         var result = pointInSvgPolygon.segments("M50,75 Q234,54 56567,565");
         assert.equal(result.length, 1);
